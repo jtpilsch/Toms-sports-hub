@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dad's Sports Hub</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --card-border: #30363d;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-gold: #f59e0b;
+            --text-main: #f0f6fc;
+            --text-sub: #8b949e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px 0;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        /* Controls / Search Bar */
+        .controls-container {
+            max-width: 1100px;
+            margin: 0 auto 25px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 450px;
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-sub);
+            border: 1px solid var(--card-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background-color: var(--accent-blue);
+            color: #000;
+            border-color: var(--accent-blue);
+        }
+
+        /* Sports Cards Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-blue);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .card-body {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            padding: 9px 0;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: #0f172a;
+        }
+
+        .btn-secondary {
+            background-color: #21262d;
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-stream {
+            background-color: var(--accent-green);
+            color: #052e16;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--text-sub);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1> Dad's Ultimate Sports Hub</h1>
+        <p>Live Scores, News & Stream Quick-Links All In One Place</p>
+    </header>
+
+    <div class="controls-container">
+        <input type="text" id="searchInput" class="search-bar" placeholder="Search team, sport, or league..." onkeyup="filterCards()">
+        
+        <div class="filter-tabs">
+            <button class="tab-btn active" onclick="filterCategory('all', this)">All Sports</button>
+            <button class="tab-btn" onclick="filterCategory('soccer', this)">Soccer</button>
+            <button class="tab-btn" onclick="filterCategory('nfl', this)">NFL</button>
+            <button class="tab-btn" onclick="filterCategory('ncaa', this)">NCAA</button>
+            <button class="tab-btn" onclick="filterCategory('lacrosse', this)">Lacrosse</button>
+            <button class="tab-btn" onclick="filterCategory('racing', this)">F1 & Cycling</button>
+        </div>
+    </div>
+
+    <div class="grid" id="sportsGrid">
+
+        <!-- Manchester City & European Soccer -->
+        <div class="card" data-category="soccer" data-keywords="man city manchester city epl premier league champions league europa fa cup carabao soccer">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">Manchester City & Europe</span>
+                    <span class="badge">Soccer</span>
+                </div>
+                <p class="card-body">Coverage for Man City across the Premier League, UEFA Champions League, Europa League, FA Cup, and Carabao Cup.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.google.com/search?q=Manchester+City+scores+schedule" target="_blank" class="btn btn-primary">Live Scores & Schedule</a>
+                <a href="https://www.mancity.com/news" target="_blank" class="btn btn-secondary">Man City Official News</a>
+                <a href="https://www.peacocktv.com" target="_blank" class="btn btn-stream"> Stream EPL (Peacock)</a>
+                <a href="https://www.paramountplus.com" target="_blank" class="btn btn-stream"> Stream UCL / Europa (Paramount+)</a>
+                <a href="https://www.espn.com/watch/" target="_blank" class="btn btn-stream"> Stream FA/Carabao (ESPN+)</a>
+            </div>
+        </div>
+
+        <!-- Baltimore Ravens -->
+        <div class="card" data-category="nfl" data-keywords="baltimore ravens nfl football american">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">Baltimore Ravens</span>
+                    <span class="badge">NFL</span>
+                </div>
+                <p class="card-body">Game day updates, injury reports, team standings, and broadcast portals for the Ravens.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.google.com/search?q=Baltimore+Ravens+score+schedule" target="_blank" class="btn btn-primary">Ravens Scores & Schedule</a>
+                <a href="https://www.baltimoreravens.com/news/" target="_blank" class="btn btn-secondary">Ravens Newsroom</a>
+                <a href="https://www.paramountplus.com" target="_blank" class="btn btn-stream"> Watch CBS Stream (Paramount+)</a>
+            </div>
+        </div>
+
+        <!-- Washington Commanders -->
+        <div class="card" data-category="nfl" data-keywords="washington commanders nfl football american">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">Washington Commanders</span>
+                    <span class="badge">NFL</span>
+                </div>
+                <p class="card-body">Scores, weekly schedules, news, and live streaming links for the Commanders.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.google.com/search?q=Washington+Commanders+score+schedule" target="_blank" class="btn btn-primary">Commanders Scores & Schedule</a>
+                <a href="https://www.commanders.com/news/" target="_blank" class="btn btn-secondary">Commanders Newsroom</a>
+                <a href="https://www.foxsports.com/live" target="_blank" class="btn btn-stream"> Watch FOX / Sunday Games</a>
+            </div>
+        </div>
+
+        <!-- NCAA Football -->
+        <div class="card" data-category="ncaa" data-keywords="ncaa football college cfb bowl games rank rankings">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">NCAA Football</span>
+                    <span class="badge">College Sports</span>
+                </div>
+                <p class="card-body">College football rankings, game day scores, news, and multi-network broadcasts.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.espn.com/college-football/scoreboard" target="_blank" class="btn btn-primary">CFB Live Scoreboard</a>
+                <a href="https://www.ncaa.com/sports/football" target="_blank" class="btn btn-secondary">NCAA Football News</a>
+                <a href="https://www.espn.com/watch/" target="_blank" class="btn btn-stream"> Stream Games (ESPN+)</a>
+            </div>
+        </div>
+
+        <!-- NCAA Men's & Women's Basketball -->
+        <div class="card" data-category="ncaa" data-keywords="ncaa basketball mens womens march madness college hoops mbb wbb">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">NCAA Basketball (M & W)</span>
+                    <span class="badge">College Sports</span>
+                </div>
+                <p class="card-body">Men's and Women's college basketball scoreboards, AP rankings, and March Madness coverage.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.espn.com/mens-college-basketball/scoreboard" target="_blank" class="btn btn-primary">Men's Hoops Scores</a>
+                <a href="https://www.espn.com/womens-college-basketball/scoreboard" target="_blank" class="btn btn-primary">Women's Hoops Scores</a>
+                <a href="https://www.espn.com/watch/" target="_blank" class="btn btn-stream"> Stream Games (ESPN / Peacock)</a>
+            </div>
+        </div>
+
+        <!-- Lacrosse (NCAA & PLL) -->
+        <div class="card" data-category="lacrosse" data-keywords="lacrosse ncaa pll premier lacrosse league college crosse">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">NCAA & PLL Lacrosse</span>
+                    <span class="badge">Lacrosse</span>
+                </div>
+                <p class="card-body">Comprehensive HUB for college lacrosse season action and Premier Lacrosse League (PLL) games.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.ncaa.com/sports/lacrosse-men/d1" target="_blank" class="btn btn-primary">NCAA Lacrosse Hub</a>
+                <a href="https://www.premierlacrosseleague.com" target="_blank" class="btn btn-secondary">PLL Official Hub</a>
+                <a href="https://www.espn.com/watch/" target="_blank" class="btn btn-stream"> Stream Lax (ESPN+)</a>
+            </div>
+        </div>
+
+        <!-- Formula 1 -->
+        <div class="card" data-category="racing" data-keywords="formula 1 f1 racing motorsport grand prix championship standings">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">Formula 1</span>
+                    <span class="badge">Motorsport</span>
+                </div>
+                <p class="card-body">Grand Prix race schedules, live timing, driver standings, and session broadcasts.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.formula1.com/en/racing/2026.html" target="_blank" class="btn btn-primary">F1 Race Calendar & Results</a>
+                <a href="https://www.formula1.com/en/latest.html" target="_blank" class="btn btn-secondary">Latest F1 News</a>
+                <a href="https://f1tv.formula1.com" target="_blank" class="btn btn-stream"> Watch F1 TV Pro</a>
+            </div>
+        </div>
+
+        <!-- Tour De France -->
+        <div class="card" data-category="racing" data-keywords="tour de france cycling stage race yellow jersey tdf bike">
+            <div>
+                <div class="card-header">
+                    <span class="card-title">Tour De France</span>
+                    <span class="badge">Cycling</span>
+                </div>
+                <p class="card-body">Stage routes, jersey standings, daily highlights, and live stage streaming info.</p>
+            </div>
+            <div class="btn-group">
+                <a href="https://www.letour.fr/en/" target="_blank" class="btn btn-primary">TDF Official Race Hub</a>
+                <a href="https://www.cyclingnews.com/tour-de-france/" target="_blank" class="btn btn-secondary">CyclingNews TDF Coverage</a>
+                <a href="https://www.peacocktv.com" target="_blank" class="btn btn-stream"> Stream Daily Stages (Peacock)</a>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Built for Dad • Custom Sports Dashboard</p>
+    </footer>
+
+    <script>
+        let selectedCategory = 'all';
+
+        function filterCategory(cat, element) {
+            selectedCategory = cat;
+            
+            // Update active button styling
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+
+            filterCards();
+        }
+
+        function filterCards() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.card');
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const keywords = card.getAttribute('data-keywords');
+
+                const matchesCategory = (selectedCategory === 'all' || category === selectedCategory);
+                const matchesSearch = keywords.includes(query);
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
